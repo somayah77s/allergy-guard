@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ag-ink: #062F32;
+  --ag-teal: #0B6B6E;
+  --ag-gold: #C9A24B;
+  --ag-mist: #EEF3F1;
+  --ag-white: #FFFFFF;
+  --ag-safe: #0E7A3D;
+  --ag-danger: #C62828;
+  --ag-caution: #B45F06;
+  --ag-border-light: #B7CCCA;
+  --ag-secondary-text: #4E6567;
+  --ag-focus-ring: #C9A24B;
+  --ag-focus-outline: #062F32;
+}
+
+/* High-Contrast Adaptive Mode (triggered automatically via useAdaptiveSensing or manually) */
+.high-contrast {
+  --ag-ink: #000000;
+  --ag-teal: #003E42;
+  --ag-gold: #FFD600;
+  --ag-mist: #FFFFFF;
+  --ag-white: #FFFFFF;
+  --ag-safe: #005A24;
+  --ag-danger: #9B0000;
+  --ag-caution: #8A3F00;
+  --ag-border-light: #000000;
+  --ag-secondary-text: #111111;
+  --ag-focus-ring: #FFD600;
+  --ag-focus-outline: #000000;
+}
+
+html,
+body {
+  font-family: 'Readex Pro', system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+}
+
+/* Enforce Phase 2 Accessibility rule: minimum text size 14px everywhere */
+.text-min-14 {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* Phase 2 Accessibility Issue 1 Fix: Focus ring 3px gold + 1px dark outer outline (14.4:1 contrast) */
+.ag-focus-ring:focus-visible,
+.ag-input-focused {
+  outline: 1px solid var(--ag-focus-outline);
+  box-shadow: 0 0 0 3px var(--ag-focus-ring);
+}
+
+/* High contrast structural reinforcement */
+.high-contrast .ag-card {
+  border-width: 2.5px !important;
+  border-color: #000000 !important;
+}
+
+.high-contrast .ag-dish-card {
+  border-width: 2.5px;
+  border-color: #000000;
+  border-inline-start-width: 8px !important;
+}
+
+.high-contrast .ag-dark-surface {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+.high-contrast .ag-mist-surface {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+}
+
+.high-contrast .ag-accent-btn {
+  background-color: #FFD600 !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+}
+
+/* Adaptive UX Highlight Pulse for Contextual Guidance */
+@keyframes ag-pulse-ring {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(201, 162, 75, 0.75);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(201, 162, 75, 0);
+  }
+}
+
+.ag-adaptive-highlight {
+  animation: ag-pulse-ring 1.6s infinite;
+  outline: 3px solid var(--ag-gold);
+  outline-offset: 2px;
+}
+
+/* Custom scrollbar inside mobile shell */
+.ag-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.ag-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(6, 47, 50, 0.25);
+  border-radius: 9999px;
+}
