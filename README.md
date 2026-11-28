@@ -3,6 +3,9 @@
 **Scan it. Know it. Eat it.**  
 An accessible, context-aware React web application built for **User Interface Design (HCI 2011)** at **Umm Al-Qura University** (Group 2: Retaj Bakri, Meral Bawareth, Somayah Alkhateeb).
 
+* **Live Deployment URL:** https://allergy-guard-steel.vercel.app
+* **GitHub Repository:** https://github.com/somayah77s/allergy-guard
+
 ## Key Features
 * **Faithful Figma Design System Implementation:** `390×844px` mobile-first layout, `Readex Pro` typography (`>= 14px` enforced), `>= 48×48px` touch targets, and WCAG 2.1 AA / 1.4.11 color & focus ring contrast.
 * **Bilingual Support (`EN / AR`):** Instant switching between English (`LTR`) and Arabic (`RTL`).

@@ -87,6 +87,15 @@ This document records the structured AI prompts, architectural decisions, debugg
 
 ---
 
+### Entry 7: GitHub Repository & Live Vercel Production Deployment
+* **Date:** 2026-11-28
+* **Objective:** Publish clean source code to GitHub and deploy the production application to Vercel with Supabase environment variables configured.
+* **Deliverables Verified:**
+  * **GitHub Repository:** https://github.com/somayah77s/allergy-guard (Public, `.env` excluded via `.gitignore`)
+  * **Live Production URL:** https://allergy-guard-steel.vercel.app (`HTTP 200 OK`, Vite bundle built with `VITE_SUPABASE_URL` & `VITE_SUPABASE_ANON_KEY`)
+
+---
+
 ## HCI Principles & Accessibility Mapping Table (Phase 3 Section 3 Deliverable)
 
 | Adaptive UX Feature | Implementation Logic | HCI / Accessibility Principle | Impact / Human-Centric Goal |
@@ -98,4 +107,4 @@ This document records the structured AI prompts, architectural decisions, debugg
 | **Bilingual & Enforced Touch/Text Floor** | `TRANSLATIONS` supports English (`LTR`) and Arabic (`RTL`) with `Readex Pro`, enforcing `>= 14px` text everywhere and `>= 48x48px` touch targets on all buttons and floating navigation items. | **WCAG 2.1 AA (Target Size & Readability)** | Directly resolves Phase 1/2 user pain points (61.8% reporting small ingredient fonts and one-handed mobile scanning). |
 
 ---
-*(Ready for Phase 3 Final PDF compilation after deploying to Vercel/Netlify and adding live deployment URL + GitHub repository link.)*
+*(Phase 3 implementation, Supabase integration, GitHub repository, and Vercel live deployment complete. Ready for Phase 3 PDF compilation and Lab 7 testing.)*
