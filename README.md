@@ -5,6 +5,8 @@ An accessible, context-aware React web application built for **User Interface De
 
 * **Live Deployment URL:** https://allergy-guard-steel.vercel.app
 * **GitHub Repository:** https://github.com/somayah77s/allergy-guard
+* **Lab 7 Final Report (Markdown):** [docs/Allergy_Guard_Lab7_Final_Report.md](./docs/Allergy_Guard_Lab7_Final_Report.md)
+* **Lab 7 Final Report (PDF):** [docs/Allergy_Guard_Lab7_Kit_and_Automated_Report.pdf](./docs/Allergy_Guard_Lab7_Kit_and_Automated_Report.pdf)
 
 ## Key Features
 * **Faithful Figma Design System Implementation:** `390×844px` mobile-first layout, `Readex Pro` typography (`>= 14px` enforced), `>= 48×48px` touch targets, and WCAG 2.1 AA / 1.4.11 color & focus ring contrast.
