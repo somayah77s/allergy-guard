@@ -1,3 +1,27 @@
+<div align="center">
+
+# UMM AL-QURA UNIVERSITY
+### College of Computing, Department of Computer Science and Artificial Intelligence
+**User Interface Design (HCI-2011) - Group 2**
+
+---
+
+## Lab 7: Automated & Usability Testing Final Report
+### Project: Allergy Guard
+
+| Student ID | Student Name |
+| :---: | :--- |
+| **446017169** | Somayah Alkhateeb |
+| **446017045** | Retaj Bakri |
+| **446017036** | Meral Bawareth |
+
+**Live URL:** https://allergy-guard-steel.vercel.app  
+**GitHub:** https://github.com/somayah77s/allergy-guard  
+
+</div>
+
+---
+
 # Lab 7: Automated & Usability Testing Final Report — Allergy Guard
 
 **Course:** User Interface Design (HCI-2011) · Umm Al-Qura University  
