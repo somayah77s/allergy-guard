@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Webcam from 'react-webcam';
+import { BrowserMultiFormatReader } from '@zxing/browser';
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,6 +10,8 @@ import {
   Keyboard,
   Loader2,
   Sparkles,
+  Camera,
+  RefreshCw,
 } from 'lucide-react';
 import {
   BARCODE_PRODUCTS,
@@ -15,6 +19,10 @@ import {
   evaluateProductForProfile,
 } from '../data/mockDatabase';
 import { BottomSheet } from '../components/BottomSheet';
+
+const CAMERA_CONSTRAINTS = {
+  facingMode: 'environment',
+};
 
 export function BarcodeScannerScreen({
   profile,
@@ -27,67 +35,178 @@ export function BarcodeScannerScreen({
   lang,
   t,
 }) {
-  const [selectedDemoIdx, setSelectedDemoIdx] = useState(1); // Default: Hazelnut spread (shows real allergy flagging!)
+  const [selectedDemoIdx, setSelectedDemoIdx] = useState(1);
   const [isChecking, setIsChecking] = useState(false);
+  const [detectedCode, setDetectedCode] = useState('');
   const [manualOpen, setManualOpen] = useState(false);
   const [barcodeInput, setBarcodeInput] = useState('');
-  const [verdictPopup, setVerdictPopup] = useState(null); // { kind: 'safe' | 'not_safe' | 'not_found', product, evaluation }
+  const [verdictPopup, setVerdictPopup] = useState(null);
   const [alternativesOpen, setAlternativesOpen] = useState(false);
+
+  const [cameraReady, setCameraReady] = useState(false);
+  const [cameraError, setCameraError] = useState(false);
+  const [cameraKey, setCameraKey] = useState(0);
+
+  const webcamRef = useRef(null);
+  const controlsRef = useRef(null);
+  const scanLockRef = useRef(false);
 
   const BackIcon = lang === 'ar' ? ArrowRight : ArrowLeft;
   const activeDemoProduct = BARCODE_PRODUCTS[selectedDemoIdx];
 
-  const triggerEvaluation = (product) => {
-    const evaluation = evaluateProductForProfile(product, profile);
-    const title = lang === 'ar' ? product.nameAr : product.name;
-    onRecordScan({
-      id: `scan-${Date.now()}`,
-      kind: 'barcode',
-      barcode: product.barcode,
-      title: product.name,
-      titleAr: product.nameAr,
-      status: evaluation.status,
-      flagged: evaluation.flaggedAllergens,
-      summary:
-        evaluation.status === 'safe'
-          ? 'No allergens from your list'
-          : `Contains ${evaluation.flaggedAllergens.join(', ')}`,
-      summaryAr:
-        evaluation.status === 'safe'
-          ? 'خالٍ من مسببات الحساسية المسجلة لديك'
-          : `يحتوي على ${evaluation.flaggedAllergens.join('، ')}`,
-      timestamp: 'Just now',
-    });
+  const stopScanner = useCallback(() => {
+    if (controlsRef.current) {
+      try {
+        controlsRef.current.stop();
+      } catch {
+        // Ignore cleanup error
+      }
+      controlsRef.current = null;
+    }
+  }, []);
 
-    setVerdictPopup({
-      kind: evaluation.status,
-      product,
-      evaluation,
-      displayTitle: title,
-    });
+  useEffect(() => {
+    return () => {
+      stopScanner();
+    };
+  }, [stopScanner]);
+
+  const triggerEvaluation = useCallback(
+    (product) => {
+      const evaluation = evaluateProductForProfile(product, profile);
+      const title = lang === 'ar' ? product.nameAr : product.name;
+      onRecordScan({
+        id: `scan-${Date.now()}`,
+        kind: 'barcode',
+        barcode: product.barcode,
+        title: product.name,
+        titleAr: product.nameAr,
+        status: evaluation.status,
+        flagged: evaluation.flaggedAllergens,
+        summary:
+          evaluation.status === 'safe'
+            ? 'No allergens from your list'
+            : `Contains ${evaluation.flaggedAllergens.join(', ')}`,
+        summaryAr:
+          evaluation.status === 'safe'
+            ? 'خالٍ من مسببات الحساسية المسجلة لديك'
+            : `يحتوي على ${evaluation.flaggedAllergens.join('، ')}`,
+        timestamp: 'Just now',
+      });
+
+      setVerdictPopup({
+        kind: evaluation.status,
+        product,
+        evaluation,
+        displayTitle: title,
+      });
+    },
+    [lang, onRecordScan, profile]
+  );
+
+  const processScannedBarcode = useCallback(
+    (rawCode) => {
+      const normalized = String(rawCode).trim();
+      if (!normalized || scanLockRef.current) return;
+      scanLockRef.current = true;
+      stopScanner();
+      setDetectedCode(normalized);
+      setIsChecking(true);
+
+      setTimeout(() => {
+        setIsChecking(false);
+        const found = BARCODE_PRODUCTS.find((p) => p.barcode === normalized);
+        if (!found) {
+          setVerdictPopup({
+            kind: 'not_found',
+            barcode: normalized,
+          });
+        } else {
+          triggerEvaluation(found);
+        }
+      }, 800);
+    },
+    [stopScanner, triggerEvaluation]
+  );
+
+  const startLiveBarcodeDecoding = useCallback(async () => {
+    const videoEl = webcamRef.current?.video;
+    if (!videoEl || manualOpen || verdictPopup || alternativesOpen || isChecking) return;
+
+    stopScanner();
+    scanLockRef.current = false;
+    const reader = new BrowserMultiFormatReader();
+
+    try {
+      const controls = await reader.decodeFromVideoElement(videoEl, (result) => {
+        if (result && !scanLockRef.current) {
+          const text = result.getText();
+          if (text) {
+            processScannedBarcode(text);
+          }
+        }
+      });
+      controlsRef.current = controls;
+    } catch {
+      // Decoding loop fails silently if video stream is torn down mid-mount
+    }
+  }, [
+    alternativesOpen,
+    isChecking,
+    manualOpen,
+    processScannedBarcode,
+    stopScanner,
+    verdictPopup,
+  ]);
+
+  // Re-arm automatic barcode scanning whenever user closes popups and returns to live viewfinder
+  useEffect(() => {
+    if (cameraReady && !cameraError && !manualOpen && !verdictPopup && !alternativesOpen && !isChecking) {
+      startLiveBarcodeDecoding();
+    } else {
+      stopScanner();
+    }
+  }, [
+    alternativesOpen,
+    cameraError,
+    cameraReady,
+    isChecking,
+    manualOpen,
+    startLiveBarcodeDecoding,
+    stopScanner,
+    verdictPopup,
+  ]);
+
+  const handleCloseVerdict = () => {
+    setVerdictPopup(null);
+    setDetectedCode('');
+    scanLockRef.current = false;
   };
 
-  // S5 Viewfinder Tap: 0.8s "Checking product..." state (Phase 2 Heuristic Problem #2 fix)
-  const handleViewfinderScan = () => {
+  // Fallback tap on viewfinder (when testing without a physical barcode in front of lens)
+  const handleDemoFrameScan = () => {
     if (isChecking) return;
-    setIsChecking(true);
-    setTimeout(() => {
-      setIsChecking(false);
-      triggerEvaluation(activeDemoProduct);
-    }, 800);
+    processScannedBarcode(activeDemoProduct.barcode);
   };
 
   const openManualSheet = () => {
+    stopScanner();
     setManualOpen(true);
     onSetSubScreen?.('manual');
   };
 
   const closeManualSheet = () => {
     setManualOpen(false);
+    scanLockRef.current = false;
     onSetSubScreen?.('barcode');
   };
 
-  // S5a Manual Entry Check: requires 8-13 digits (Phase 2 Heuristic Problem #1 fix)
+  const handleRetryCamera = () => {
+    setCameraError(false);
+    setCameraReady(false);
+    setCameraKey((k) => k + 1);
+  };
+
   const cleanDigits = barcodeInput.replace(/\D/g, '');
   const isLengthValid = cleanDigits.length >= 8 && cleanDigits.length <= 13;
 
@@ -104,22 +223,9 @@ export function BarcodeScannerScreen({
     }
 
     closeManualSheet();
-    setIsChecking(true);
-    setTimeout(() => {
-      setIsChecking(false);
-      const found = BARCODE_PRODUCTS.find((p) => p.barcode === cleanDigits);
-      if (!found) {
-        setVerdictPopup({
-          kind: 'not_found',
-          barcode: cleanDigits,
-        });
-      } else {
-        triggerEvaluation(found);
-      }
-    }, 700);
+    processScannedBarcode(cleanDigits);
   };
 
-  // Safe alternatives filtered to exclude ALL of user's allergens
   const safeAlternatives = SAFE_ALTERNATIVES_CATALOG.filter(
     (alt) => evaluateProductForProfile(alt, profile).status === 'safe'
   );
@@ -130,7 +236,10 @@ export function BarcodeScannerScreen({
       <div className="flex items-center justify-between">
         <button
           type="button"
-          onClick={onBack}
+          onClick={() => {
+            stopScanner();
+            onBack();
+          }}
           aria-label={t.back}
           className="ag-focus-ring flex min-h-[48px] min-w-[48px] items-center gap-1.5 rounded-full px-2 text-[16px] font-medium text-white hover:bg-white/10"
         >
@@ -164,50 +273,96 @@ export function BarcodeScannerScreen({
         </div>
       )}
 
-      {/* Interactive Viewfinder Frame */}
-      <div className="my-auto flex flex-col items-center py-6">
-        <button
-          type="button"
-          onClick={handleViewfinderScan}
-          aria-label={t.tapFrameToScan}
-          className={`ag-focus-ring relative flex h-[230px] w-full flex-col items-center justify-center rounded-[28px] border-4 border-[var(--ag-gold)] bg-black/35 p-6 text-center transition hover:bg-black/25 ${
+      {/* Live Camera Viewfinder Frame */}
+      <div className="my-auto flex flex-col items-center py-5">
+        <div
+          className={`relative h-[260px] w-full overflow-hidden rounded-[28px] border-4 border-[var(--ag-gold)] bg-black shadow-xl ${
             isSimplifiedMode ? 'ag-adaptive-highlight' : ''
           }`}
         >
-          {/* Decorative corner guides */}
-          <span className="pointer-events-none absolute left-4 top-4 h-6 w-6 rounded-tl-xl border-l-4 border-t-4 border-white" />
-          <span className="pointer-events-none absolute right-4 top-4 h-6 w-6 rounded-tr-xl border-r-4 border-t-4 border-white" />
-          <span className="pointer-events-none absolute bottom-4 left-4 h-6 w-6 rounded-bl-xl border-b-4 border-l-4 border-white" />
-          <span className="pointer-events-none absolute bottom-4 right-4 h-6 w-6 rounded-br-xl border-b-4 border-r-4 border-white" />
-
-          {isChecking ? (
-            <div className="flex flex-col items-center gap-3">
-              <Loader2 className="h-12 w-12 animate-spin text-[var(--ag-gold)]" />
-              <span className="text-[18px] font-semibold text-white">{t.checkingProduct}</span>
-            </div>
+          {!cameraError ? (
+            <Webcam
+              key={cameraKey}
+              ref={webcamRef}
+              audio={false}
+              muted
+              playsInline
+              screenshotFormat="image/jpeg"
+              videoConstraints={CAMERA_CONSTRAINTS}
+              onUserMedia={() => {
+                setCameraReady(true);
+                setCameraError(false);
+              }}
+              onUserMediaError={() => {
+                setCameraReady(false);
+                setCameraError(true);
+              }}
+              className="h-full w-full object-cover"
+            />
           ) : (
-            <div className="flex flex-col items-center gap-3">
-              {/* Stylized barcode bars */}
-              <div className="flex items-center gap-1.5 rounded-xl bg-white/95 px-5 py-3">
-                <span className="h-12 w-1.5 bg-[var(--ag-ink)]" />
-                <span className="h-12 w-0.5 bg-[var(--ag-ink)]" />
-                <span className="h-12 w-2 bg-[var(--ag-ink)]" />
-                <span className="h-12 w-1 bg-[var(--ag-ink)]" />
-                <span className="h-12 w-2.5 bg-[var(--ag-ink)]" />
-                <span className="h-12 w-1 bg-[var(--ag-ink)]" />
-                <span className="h-12 w-1.5 bg-[var(--ag-ink)]" />
-              </div>
-              <span className="text-[14px] font-medium text-[var(--ag-border-light)]">
-                {activeDemoProduct.barcode} ·{' '}
-                {lang === 'ar' ? activeDemoProduct.nameAr : activeDemoProduct.name}
-              </span>
+            <div className="flex h-full w-full flex-col items-center justify-center bg-[#042123] px-5 text-center">
+              <Camera className="mb-2 h-10 w-10 text-[var(--ag-gold)]" />
+              <p className="text-[14px] leading-snug text-[var(--ag-border-light)]">
+                {t.cameraError}
+              </p>
+              <button
+                type="button"
+                onClick={handleRetryCamera}
+                className="ag-focus-ring mt-3 flex min-h-[48px] items-center gap-1.5 rounded-full bg-[var(--ag-gold)] px-4 text-[14px] font-bold text-[var(--ag-ink)]"
+              >
+                <RefreshCw className="h-4 w-4" />
+                <span>{t.retryCamera}</span>
+              </button>
             </div>
           )}
-        </button>
 
-        {/* Phase 2 Problem #3 Fix: Always visible helper caption >= 16px */}
-        <p className="mt-4 text-[16px] font-medium text-[var(--ag-border-light)]">
-          {t.tapFrameToScan}
+          {/* Live Status Pill */}
+          {!cameraError && (
+            <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1 text-[14px] font-semibold text-white">
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${
+                  cameraReady ? 'animate-pulse bg-[#22C55E]' : 'bg-[var(--ag-gold)]'
+                }`}
+              />
+              <span>{cameraReady ? t.liveCameraBadge : t.cameraRequesting}</span>
+            </div>
+          )}
+
+          {/* Alignment Corner Guides */}
+          <span className="pointer-events-none absolute left-4 top-11 h-5 w-5 rounded-tl-xl border-l-4 border-t-4 border-white/90" />
+          <span className="pointer-events-none absolute right-4 top-11 h-5 w-5 rounded-tr-xl border-r-4 border-t-4 border-white/90" />
+          <span className="pointer-events-none absolute bottom-12 left-4 h-5 w-5 rounded-bl-xl border-b-4 border-l-4 border-white/90" />
+          <span className="pointer-events-none absolute bottom-12 right-4 h-5 w-5 rounded-br-xl border-b-4 border-r-4 border-white/90" />
+
+          {/* Tap-to-test Demo Overlay Bar at Bottom of Viewfinder */}
+          {!isChecking && (
+            <button
+              type="button"
+              onClick={handleDemoFrameScan}
+              aria-label={t.tapFrameToScan}
+              className="ag-focus-ring absolute bottom-2 left-3 right-3 flex min-h-[48px] items-center justify-center rounded-full bg-black/70 px-3 text-[14px] font-medium text-white backdrop-blur-sm hover:bg-black/85"
+            >
+              {t.tapFrameToScan} · {activeDemoProduct.barcode}
+            </button>
+          )}
+
+          {/* 0.8s Checking Product Overlay */}
+          {isChecking && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/75 px-4 text-center">
+              <Loader2 className="h-12 w-12 animate-spin text-[var(--ag-gold)]" />
+              <span className="text-[18px] font-semibold text-white">{t.checkingProduct}</span>
+              {detectedCode && (
+                <span className="text-[14px] font-medium text-[var(--ag-gold)]">
+                  {t.barcodeDetected} {detectedCode}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Helper caption >= 16px */}
+        <p className="mt-4 text-center text-[16px] font-medium text-[var(--ag-border-light)]">
+          {t.autoScanActive}
         </p>
       </div>
 
@@ -286,7 +441,6 @@ export function BarcodeScannerScreen({
             </div>
           </div>
 
-          {/* Phase 2 Problem #1 Fix: Disabled visual style if <8 digits, plus error telemetry if tapped */}
           <button
             type="submit"
             aria-disabled={!isLengthValid}
@@ -308,7 +462,7 @@ export function BarcodeScannerScreen({
           role="dialog"
           aria-modal="true"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setVerdictPopup(null);
+            if (e.target === e.currentTarget) handleCloseVerdict();
           }}
         >
           <div className="w-full max-w-[390px] rounded-t-[28px] bg-white p-6 text-[var(--ag-ink)] shadow-2xl">
@@ -325,7 +479,7 @@ export function BarcodeScannerScreen({
                 <p className="mt-1 text-[14px] text-white/95">{t.safeDetail}</p>
                 <button
                   type="button"
-                  onClick={() => setVerdictPopup(null)}
+                  onClick={handleCloseVerdict}
                   className="ag-focus-ring mt-5 flex min-h-[52px] w-full items-center justify-center rounded-full bg-white text-[16px] font-bold text-[var(--ag-safe)]"
                 >
                   {t.done}
@@ -362,7 +516,7 @@ export function BarcodeScannerScreen({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setVerdictPopup(null)}
+                    onClick={handleCloseVerdict}
                     className="ag-focus-ring flex min-h-[52px] w-full items-center justify-center rounded-full border-2 border-white/80 text-[16px] font-semibold text-white"
                   >
                     {t.noThanks}
@@ -381,7 +535,7 @@ export function BarcodeScannerScreen({
                   <button
                     type="button"
                     onClick={() => {
-                      setVerdictPopup(null);
+                      handleCloseVerdict();
                       openManualSheet();
                     }}
                     className="ag-focus-ring flex min-h-[52px] w-full items-center justify-center rounded-full bg-white text-[16px] font-bold text-[var(--ag-caution)]"
@@ -391,7 +545,7 @@ export function BarcodeScannerScreen({
                   <button
                     type="button"
                     onClick={() => {
-                      setVerdictPopup(null);
+                      handleCloseVerdict();
                       onGoMenuScanner();
                     }}
                     className="ag-focus-ring flex min-h-[52px] w-full items-center justify-center rounded-full border-2 border-white/85 px-4 text-[16px] font-semibold text-white"
@@ -408,7 +562,10 @@ export function BarcodeScannerScreen({
       {/* S15 Safe Alternatives Sheet */}
       <BottomSheet
         isOpen={alternativesOpen}
-        onClose={() => setAlternativesOpen(false)}
+        onClose={() => {
+          setAlternativesOpen(false);
+          scanLockRef.current = false;
+        }}
         title={t.alternativesTitle}
       >
         <p className="mb-4 text-[16px] text-[var(--ag-secondary-text)]">
@@ -440,7 +597,10 @@ export function BarcodeScannerScreen({
         </div>
         <button
           type="button"
-          onClick={() => setAlternativesOpen(false)}
+          onClick={() => {
+            setAlternativesOpen(false);
+            scanLockRef.current = false;
+          }}
           className="ag-focus-ring ag-dark-surface mt-5 flex min-h-[52px] w-full items-center justify-center rounded-full bg-[var(--ag-ink)] text-[16px] font-semibold text-white"
         >
           {t.done}

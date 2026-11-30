@@ -96,6 +96,17 @@ This document records the structured AI prompts, architectural decisions, debugg
 
 ---
 
+### Entry 8: Real Live Rear-Camera Integration (`react-webcam` + `@zxing/browser`)
+* **Date:** 2026-11-30
+* **Objective:** Replace static camera placeholders in `BarcodeScannerScreen.jsx` and `MenuScannerScreen.jsx` with live browser camera streaming (`facingMode: "environment"`), automatic real-time barcode decoding, and live menu photo capture per instructor feedback.
+* **Prompt Summary:**
+  > *"Install `react-webcam` and `@zxing/browser`. Upgrade `BarcodeScannerScreen` and `MenuScannerScreen` to request real rear-camera access (`facingMode: 'environment'`), render a live video viewfinder matching the Allergy Guard Design System, auto-decode physical barcodes continuously via `BrowserMultiFormatReader`, capture still screenshots on Menu Capture, and provide graceful permission-denied/demo fallbacks."*
+* **Technical Decision & Rationale:**
+  * Combined `react-webcam` (`videoConstraints={{ facingMode: 'environment' }}`) with `@zxing/browser` (`BrowserMultiFormatReader.decodeFromVideoElement`) so mobile browsers automatically open the rear camera while laptops fall back smoothly to the available webcam.
+  * Used `decodeFromVideoElement` directly on `webcamRef.current.video` to avoid opening competing `MediaStream` instances, and enforced strict scanner cleanup (`controls.stop()`) on navigation or popup opening so the camera hardware releases immediately.
+
+---
+
 ## HCI Principles & Accessibility Mapping Table (Phase 3 Section 3 Deliverable)
 
 | Adaptive UX Feature | Implementation Logic | HCI / Accessibility Principle | Impact / Human-Centric Goal |

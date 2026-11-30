@@ -1,6 +1,11 @@
-import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Camera, Loader2, UtensilsCrossed } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import Webcam from 'react-webcam';
+import { ArrowLeft, ArrowRight, Camera, Loader2, RefreshCw, UtensilsCrossed } from 'lucide-react';
 import { RESTAURANT_MENUS, evaluateDishForProfile } from '../data/mockDatabase';
+
+const CAMERA_CONSTRAINTS = {
+  facingMode: 'environment',
+};
 
 export function MenuScannerScreen({
   profile,
@@ -17,6 +22,12 @@ export function MenuScannerScreen({
 
   const [selectedMenuId, setSelectedMenuId] = useState(initialMenu.id);
   const [stage, setStage] = useState(initialReportMenuId ? 'report' : 'camera'); // 'camera' | 'analyzing' | 'report'
+  const [capturedImage, setCapturedImage] = useState(null);
+  const [cameraReady, setCameraReady] = useState(false);
+  const [cameraError, setCameraError] = useState(false);
+  const [cameraKey, setCameraKey] = useState(0);
+
+  const webcamRef = useRef(null);
 
   const BackIcon = lang === 'ar' ? ArrowRight : ArrowLeft;
   const activeMenu = RESTAURANT_MENUS.find((m) => m.id === selectedMenuId) || RESTAURANT_MENUS[0];
@@ -31,8 +42,11 @@ export function MenuScannerScreen({
   const safeCount = evaluatedDishes.filter((d) => d.risk === 'safe').length;
 
   const handleCapture = () => {
+    const shot = webcamRef.current?.getScreenshot?.() || null;
+    setCapturedImage(shot);
     setStage('analyzing');
     onSetSubScreen?.('analyzing');
+
     setTimeout(() => {
       onRecordScan({
         id: `menu-${Date.now()}`,
@@ -51,10 +65,25 @@ export function MenuScannerScreen({
     }, 1500); // 1.5s matches Phase 2 NFR1 (< 2 seconds)
   };
 
+  const handleRetryCamera = () => {
+    setCameraError(false);
+    setCameraReady(false);
+    setCameraKey((k) => k + 1);
+  };
+
   if (stage === 'analyzing') {
     return (
       <div className="ag-dark-surface flex min-h-[780px] flex-col items-center justify-center bg-[var(--ag-ink)] px-6 text-center text-white">
-        <Loader2 className="mb-4 h-16 w-16 animate-spin text-[var(--ag-gold)]" />
+        {capturedImage && (
+          <div className="mb-5 w-full max-w-[260px] overflow-hidden rounded-[20px] border-2 border-[var(--ag-gold)] shadow-lg">
+            <img
+              src={capturedImage}
+              alt={t.capturedPhotoLabel}
+              className="h-36 w-full object-cover opacity-85"
+            />
+          </div>
+        )}
+        <Loader2 className="mb-4 h-14 w-14 animate-spin text-[var(--ag-gold)]" />
         <h1 className="text-[26px] font-bold">{t.analyzingTitle}</h1>
         <p className="mt-2 max-w-[280px] text-[16px] text-[var(--ag-border-light)]">
           {t.analyzingSub}
@@ -69,7 +98,10 @@ export function MenuScannerScreen({
         <div className="mb-4 flex items-center justify-between">
           <button
             type="button"
-            onClick={() => setStage('camera')}
+            onClick={() => {
+              setCapturedImage(null);
+              setStage('camera');
+            }}
             aria-label={t.back}
             className="ag-focus-ring flex min-h-[48px] min-w-[48px] items-center gap-1.5 rounded-full px-2 text-[16px] font-medium hover:bg-black/5"
           >
@@ -82,6 +114,16 @@ export function MenuScannerScreen({
         </div>
 
         <h1 className="text-[28px] font-bold leading-tight">{t.riskReportTitle}</h1>
+
+        {capturedImage && (
+          <div className="ag-card mt-3 overflow-hidden rounded-[20px] border border-[var(--ag-secondary-text)] bg-white">
+            <img
+              src={capturedImage}
+              alt={t.capturedPhotoLabel}
+              className="h-28 w-full object-cover"
+            />
+          </div>
+        )}
 
         {/* Risk Summary Pills */}
         <div className="mt-4 grid grid-cols-3 gap-2 text-center">
@@ -194,30 +236,67 @@ export function MenuScannerScreen({
         </div>
       )}
 
-      {/* Menu Camera Preview Frame */}
-      <div className="my-auto flex flex-col items-center py-6">
-        <div className="w-full rounded-[28px] border-2 border-[var(--ag-gold)] bg-black/35 p-5">
-          <div className="mb-3 flex items-center gap-2 text-[var(--ag-gold)]">
-            <UtensilsCrossed className="h-5 w-5" />
-            <span className="text-[16px] font-semibold">
-              {lang === 'ar' ? activeMenu.restaurantNameAr : activeMenu.restaurantName}
+      {/* Live Rear Camera Menu Viewfinder */}
+      <div className="my-auto flex flex-col items-center py-5">
+        <div className="relative h-[280px] w-full overflow-hidden rounded-[28px] border-2 border-[var(--ag-gold)] bg-black shadow-xl">
+          {!cameraError ? (
+            <Webcam
+              key={cameraKey}
+              ref={webcamRef}
+              audio={false}
+              muted
+              playsInline
+              screenshotFormat="image/jpeg"
+              videoConstraints={CAMERA_CONSTRAINTS}
+              onUserMedia={() => {
+                setCameraReady(true);
+                setCameraError(false);
+              }}
+              onUserMediaError={() => {
+                setCameraReady(false);
+                setCameraError(true);
+              }}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center bg-[#042123] px-5 text-center">
+              <UtensilsCrossed className="mb-2 h-10 w-10 text-[var(--ag-gold)]" />
+              <p className="text-[14px] leading-snug text-[var(--ag-border-light)]">
+                {t.cameraError}
+              </p>
+              <button
+                type="button"
+                onClick={handleRetryCamera}
+                className="ag-focus-ring mt-3 flex min-h-[48px] items-center gap-1.5 rounded-full bg-[var(--ag-gold)] px-4 text-[14px] font-bold text-[var(--ag-ink)]"
+              >
+                <RefreshCw className="h-4 w-4" />
+                <span>{t.retryCamera}</span>
+              </button>
+            </div>
+          )}
+
+          {/* Live Status Pill */}
+          {!cameraError && (
+            <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1 text-[14px] font-semibold text-white">
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${
+                  cameraReady ? 'animate-pulse bg-[#22C55E]' : 'bg-[var(--ag-gold)]'
+                }`}
+              />
+              <span>{cameraReady ? t.liveCameraBadge : t.cameraRequesting}</span>
+            </div>
+          )}
+
+          {/* Restaurant Context Overlay */}
+          <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-[16px] bg-black/70 px-3.5 py-2 text-white backdrop-blur-sm">
+            <span className="flex items-center gap-2 text-[14px] font-semibold text-[var(--ag-gold)]">
+              <UtensilsCrossed className="h-4 w-4 shrink-0" />
+              <span>{lang === 'ar' ? activeMenu.restaurantNameAr : activeMenu.restaurantName}</span>
             </span>
           </div>
-          <div className="space-y-2 rounded-[18px] bg-white/95 p-4 text-[var(--ag-ink)]">
-            {activeMenu.dishes.slice(0, 3).map((d) => (
-              <div
-                key={d.id}
-                className="flex items-center justify-between border-b border-[var(--ag-border-light)] pb-1.5 last:border-0 last:pb-0"
-              >
-                <span className="text-[14px] font-semibold">
-                  {lang === 'ar' ? d.nameAr : d.name}
-                </span>
-                <span className="text-[14px] text-[var(--ag-secondary-text)]">•••</span>
-              </div>
-            ))}
-          </div>
         </div>
-        <p className="mt-4 text-[16px] font-medium text-[var(--ag-border-light)]">
+
+        <p className="mt-4 text-center text-[16px] font-medium text-[var(--ag-border-light)]">
           {t.tapCaptureMenu}
         </p>
       </div>
