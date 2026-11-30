@@ -3,6 +3,7 @@ import { TRANSLATIONS } from './data/translations';
 import { PRESET_PERSONAS } from './data/mockDatabase';
 import { storageService } from './services/localStorageService';
 import { dataService } from './services/dataService';
+import { authService } from './services/authService';
 import { useAdaptiveSensing } from './hooks/useAdaptiveSensing';
 import { FloatingNav } from './components/FloatingNav';
 import { AdaptiveBanner } from './components/AdaptiveBanner';
@@ -118,7 +119,65 @@ export default function App() {
     await dataService.addHistoryItem(profile?.id || 'anonymous', item);
   };
 
-  const handleSignOut = () => {
+  const handleAuthSuccess = async (supabaseUser, options = {}) => {
+    const displayName =
+      options.fullName ||
+      supabaseUser.user_metadata?.full_name ||
+      supabaseUser.email?.split('@')[0] ||
+      'User';
+
+    const existing = await dataService.fetchProfileFromCloud(supabaseUser.id);
+    if (options.stayOnSignIn) {
+      if (!existing) {
+        await dataService.saveProfile(
+          {
+            id: supabaseUser.id,
+            name: displayName,
+            nameAr: displayName,
+            email: supabaseUser.email || '',
+            isGuest: false,
+            allergens: [],
+            severity: 'Moderate',
+          },
+          { lang, highContrast: sensing.highContrast }
+        );
+      }
+      return;
+    }
+
+    if (existing && existing.allergens && existing.allergens.length > 0) {
+      setProfile(existing);
+      navigateTo('home');
+      return;
+    }
+
+    const freshProfile = {
+      id: supabaseUser.id,
+      name: displayName,
+      nameAr: displayName,
+      email: supabaseUser.email || '',
+      isGuest: false,
+      allergens: ['Nuts'],
+      severity: 'Severe',
+    };
+    setProfile(freshProfile);
+    await dataService.saveProfile(freshProfile, { lang, highContrast: sensing.highContrast });
+    navigateTo('setup');
+  };
+
+  // Restore / handle OAuth callback session from Supabase Auth
+  useEffect(() => {
+    const unsubscribe = authService.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session?.user && (!profile || profile.id !== session.user.id)) {
+        handleAuthSuccess(session.user);
+      }
+    });
+    return unsubscribe;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.id]);
+
+  const handleSignOut = async () => {
+    await authService.signOut();
     storageService.clearProfile();
     setProfile(null);
     navigateTo('signin');
@@ -176,11 +235,9 @@ export default function App() {
             <SignInScreen
               onBack={() => navigateTo('getstarted')}
               onSelectPersona={handleSelectPersona}
-              onCreateCustom={() => {
-                setProfile({ id: 'custom', isGuest: false, allergens: ['Nuts'], severity: 'Severe' });
-                navigateTo('setup');
-              }}
+              onAuthSuccess={handleAuthSuccess}
               onSkipGuest={handleSkipGuest}
+              onReportError={sensing.reportError}
               isSimplifiedMode={sensing.isSimplifiedMode}
               lang={lang}
               t={t}

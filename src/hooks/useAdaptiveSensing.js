@@ -8,8 +8,8 @@ import { dataService } from '../services/dataService';
  */
 const SCREEN_GUIDANCE = {
   signin: {
-    en: 'Need a quick start? Tap "Continue as Omar" for a ready nut-allergy demo or "Skip as guest".',
-    ar: 'تحتاج بداية سريعة؟ اختر "حساب عمر الغامدي" للتجربة الفورية أو "تخطي كضيف".',
+    en: 'Enter your email & password, tap "Continue with Google" for saved accounts, or tap "Skip & continue as guest".',
+    ar: 'أدخل بريدك وكلمة المرور، أو اضغط "المتابعة عبر Google" للحسابات المحفوظة، أو "تخطي كضيف".',
   },
   setup: {
     en: 'Tip: Just tap one allergen tile (like Nuts), choose severity, then tap "Save and continue".',

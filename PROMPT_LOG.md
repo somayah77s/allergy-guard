@@ -107,6 +107,15 @@ This document records the structured AI prompts, architectural decisions, debugg
 
 ---
 
+### Entry 9: Figma-Matched Real Authentication & Google Account Chooser (`Supabase Auth`)
+* **Date:** 2026-11-30
+* **Objective:** Redesign the Sign-In (`S2`) screen to match the Figma prototype 1:1 (Email, Password, Sign In, `or` divider, `Continue with Google`, `Create new account`, Guest skip), hide saved accounts from the default view, surface saved accounts inside a Google-style Account Chooser bottom sheet (`S2a`) alongside real Google OAuth, and wire real Email/Password authentication (`signInWithPassword`, `signUp`, `signInWithOAuth`, `onAuthStateChange`) into `user_profiles`.
+* **Technical Decision & Rationale:**
+  * Isolated all authentication calls in `src/services/authService.js` and synchronized authenticated Supabase Auth `user.id` records directly into `public.user_profiles` via `dataService`.
+  * Handled both immediate-session signup (navigates straight to `S3 Allergy Setup`) and email-confirmation-required signup gracefully without losing the profile record.
+
+---
+
 ## HCI Principles & Accessibility Mapping Table (Phase 3 Section 3 Deliverable)
 
 | Adaptive UX Feature | Implementation Logic | HCI / Accessibility Principle | Impact / Human-Centric Goal |
