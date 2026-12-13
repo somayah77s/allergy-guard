@@ -84,10 +84,11 @@ export function useAdaptiveSensing({
     (entry) => {
       const newEntry = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        timestamp: new Date().toLocaleTimeString([], {
+        timestamp: new Date().toLocaleTimeString('en-US', {
           hour: '2-digit',
           minute: '2-digit',
           second: '2-digit',
+          hour12: true,
         }),
         ...entry,
       };

@@ -44,7 +44,7 @@ export function DashboardScreen({ onNavigateRoute }) {
   const menuPct = Math.max(0, 100 - safePct - notSafePct);
 
   return (
-    <div className="min-h-screen bg-[var(--ag-mist)] text-[var(--ag-ink)]">
+    <div dir="ltr" lang="en" className="min-h-screen bg-[var(--ag-mist)] text-left text-[var(--ag-ink)]">
       {/* Top Executive Header */}
       <header className="border-b-4 border-[var(--ag-gold)] bg-[var(--ag-ink)] px-6 py-4 text-white shadow-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
@@ -63,12 +63,15 @@ export function DashboardScreen({ onNavigateRoute }) {
                   }`}
                 >
                   <Database className="h-3.5 w-3.5" />
-                  {metrics?.isLiveCloud ? 'Supabase PostgreSQL Live' : 'Local Telemetry'}
+                  {metrics?.isLiveCloud
+                    ? `Supabase Cloud Live (${metrics.cloudRowTotal} records)`
+                    : 'Local Telemetry (Offline Fallback)'}
                 </span>
               </div>
               <p className="text-[14px] text-[var(--ag-border-light)]">
                 HCI-2011 Group 2 · Real-Time Cloud Usability &amp; Adaptive AI Telemetry
                 {metrics?.fetchedAt ? ` · Updated ${metrics.fetchedAt}` : ''}
+                {!metrics?.isLiveCloud && metrics?.cloudError ? ` · (${metrics.cloudError})` : ''}
               </p>
             </div>
           </div>
@@ -362,7 +365,7 @@ export function DashboardScreen({ onNavigateRoute }) {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-start text-[14px]">
+              <table className="w-full border-collapse text-left text-[14px]">
                 <thead>
                   <tr className="border-b border-[var(--ag-border-light)] bg-[var(--ag-mist)] text-[var(--ag-ink)]">
                     <th className="px-4 py-3 font-semibold">Time</th>

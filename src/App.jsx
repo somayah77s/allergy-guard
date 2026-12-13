@@ -88,10 +88,16 @@ export default function App() {
   }, [profile?.id]);
 
   useEffect(() => {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    const isEnglishStandalonePage =
+      routePath === '/dashboard' || routePath === '/future-concepts';
+    document.documentElement.lang = isEnglishStandalonePage ? 'en' : lang;
+    document.documentElement.dir = isEnglishStandalonePage
+      ? 'ltr'
+      : lang === 'ar'
+        ? 'rtl'
+        : 'ltr';
     storageService.saveSettings({ lang, highContrast: sensing.highContrast });
-  }, [lang, sensing.highContrast]);
+  }, [lang, routePath, sensing.highContrast]);
 
   const navigateTo = (nextScreen) => {
     setSubScreenOverride(null);

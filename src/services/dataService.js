@@ -16,6 +16,9 @@ let syncState = {
   lastError: null,
 };
 
+const TIME_OPTS = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+const nowEnUs = () => new Date().toLocaleTimeString('en-US', TIME_OPTS);
+
 function notifyStatus(patch) {
   syncState = { ...syncState, ...patch };
   syncListeners.forEach((cb) => cb(syncState));
@@ -49,7 +52,7 @@ export const dataService = {
       notifyStatus({
         cloudConfigured: true,
         status: 'synced',
-        lastSyncAt: new Date().toLocaleTimeString(),
+        lastSyncAt: nowEnUs(),
         lastError: null,
       });
       return { ok: true };
@@ -76,7 +79,7 @@ export const dataService = {
       if (error) throw error;
       notifyStatus({
         status: 'synced',
-        lastSyncAt: new Date().toLocaleTimeString(),
+        lastSyncAt: nowEnUs(),
         lastError: null,
       });
       if (!data) return null;
@@ -121,7 +124,7 @@ export const dataService = {
       if (error) throw error;
       notifyStatus({
         status: 'synced',
-        lastSyncAt: new Date().toLocaleTimeString(),
+        lastSyncAt: nowEnUs(),
         lastError: null,
       });
     } catch (err) {
@@ -146,7 +149,7 @@ export const dataService = {
       if (error) throw error;
       notifyStatus({
         status: 'synced',
-        lastSyncAt: new Date().toLocaleTimeString(),
+        lastSyncAt: nowEnUs(),
         lastError: null,
       });
 
@@ -197,7 +200,7 @@ export const dataService = {
       if (error) throw error;
       notifyStatus({
         status: 'synced',
-        lastSyncAt: new Date().toLocaleTimeString(),
+        lastSyncAt: nowEnUs(),
         lastError: null,
       });
     } catch (err) {
@@ -255,7 +258,7 @@ export const dataService = {
       if (error) throw error;
       notifyStatus({
         status: 'synced',
-        lastSyncAt: new Date().toLocaleTimeString(),
+        lastSyncAt: nowEnUs(),
         lastError: null,
       });
     } catch (err) {
@@ -275,7 +278,7 @@ export const dataService = {
       if (error) throw error;
       notifyStatus({
         status: 'synced',
-        lastSyncAt: new Date().toLocaleTimeString(),
+        lastSyncAt: nowEnUs(),
         lastError: null,
       });
     } catch (err) {
@@ -288,7 +291,7 @@ export const dataService = {
     const localLogs = storageService.getFrictionLogs();
     const localProfile = storageService.getProfile();
 
-    const buildMetrics = (profiles, scans, logs, isLiveCloud) => {
+    const buildMetrics = (profiles, scans, logs, isLiveCloud, cloudError = null) => {
       const safeScans = scans.filter((s) => s.status === 'safe').length;
       const notSafeScans = scans.filter((s) => s.status === 'not_safe').length;
       const menuScans = scans.filter((s) => s.status === 'menu_check').length;
@@ -317,9 +320,19 @@ export const dataService = {
         .sort((a, b) => b.count - a.count)
         .slice(0, 6);
 
+      const formatEnTime = (row) => {
+        if (row.created_at) {
+          const d = new Date(row.created_at);
+          if (!Number.isNaN(d.getTime())) {
+            return d.toLocaleTimeString('en-US', TIME_OPTS);
+          }
+        }
+        return row.display_time || row.timestamp || 'Live';
+      };
+
       const recentLogs = logs.slice(0, 10).map((row) => ({
         id: row.id,
-        timestamp: row.display_time || row.timestamp || '',
+        timestamp: formatEnTime(row),
         type: row.event_type || row.type,
         screen: row.screen,
         detail: row.detail,
@@ -329,7 +342,9 @@ export const dataService = {
 
       return {
         isLiveCloud,
-        fetchedAt: new Date().toLocaleTimeString(),
+        cloudError,
+        cloudRowTotal: profiles.length + scans.length + logs.length,
+        fetchedAt: nowEnUs(),
         totalUsers: profiles.length,
         registeredUsers: profiles.filter((p) => !p.is_guest).length,
         guestUsers: profiles.filter((p) => p.is_guest).length,
@@ -352,7 +367,8 @@ export const dataService = {
         localProfile ? [localProfile] : [],
         localHistory,
         localLogs,
-        false
+        false,
+        'Supabase client not configured'
       );
     }
 
@@ -374,7 +390,12 @@ export const dataService = {
 
       notifyStatus({
         status: 'synced',
-        lastSyncAt: new Date().toLocaleTimeString(),
+        lastSyncAt: new Date().toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true,
+        }),
         lastError: null,
       });
 
@@ -382,7 +403,8 @@ export const dataService = {
         profilesRes.data || [],
         scansRes.data || [],
         logsRes.data || [],
-        true
+        true,
+        null
       );
     } catch (err) {
       notifyStatus({ status: 'error', lastError: err.message });
@@ -390,7 +412,8 @@ export const dataService = {
         localProfile ? [localProfile] : [],
         localHistory,
         localLogs,
-        false
+        false,
+        err.message || 'Network unavailable'
       );
     }
   },

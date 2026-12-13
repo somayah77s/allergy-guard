@@ -18,7 +18,7 @@ export function FutureConceptsScreen({ onNavigateRoute }) {
   const [chefCardOpen, setChefCardOpen] = useState(true);
 
   return (
-    <div className="min-h-screen bg-[var(--ag-mist)] text-[var(--ag-ink)]">
+    <div dir="ltr" lang="en" className="min-h-screen bg-[var(--ag-mist)] text-left text-[var(--ag-ink)]">
       {/* Header */}
       <header className="border-b-4 border-[var(--ag-gold)] bg-[var(--ag-ink)] px-6 py-4 text-white shadow-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
