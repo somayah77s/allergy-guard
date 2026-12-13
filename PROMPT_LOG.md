@@ -116,6 +116,16 @@ This document records the structured AI prompts, architectural decisions, debugg
 
 ---
 
+### Entry 10: Phase 4 UI/UX Refinements, Live Supabase Dashboard (`/dashboard`) & Future AI/ML Concepts (`/future-concepts`)
+* **Date:** 2026-12-13
+* **Objective:** Implement 5+ tangible UI/UX & Lighthouse refinements from Lab 7 & AI-assisted testing, build a live Post-Launch UX Monitoring Dashboard (`/dashboard`) backed by Supabase queries, create 3 High-Fidelity Future AI/ML mobile mockups (`/future-concepts`), and configure SPA routing on Vercel.
+* **Implemented Refinements & Features:**
+  * Updated `S2` subtitle & guest-mode persistence note, pinned `Peanuts & Tree Nuts` first with `Step 1 / Step 2` labels and stronger severity contrast (`S3`), fixed `color-contrast` (`#FFFFFF` on Teal = `6.3:1`) and added visible `Contrast` label (`S4`), separated demo scan bar below viewfinder to remove `Retry Camera` overlap (`S5`), prioritized Emergency symptoms with `EMERGENCY` badges and exact-name adaptive guidance (`S14`), added `public/favicon.svg`, and fixed `label-content-name-mismatch` on `FrictionLogDrawer`.
+  * Added `dataService.fetchDashboardMetrics()` and `DashboardScreen` (`/dashboard`) displaying Lab 7 KPIs + live Supabase metrics (`user_profiles`, `scan_history`, `friction_logs`, dynamic drop-off screen ranking, sentiment summary, and refreshable telemetry table).
+  * Created `FutureConceptsScreen` (`/future-concepts`) showcasing 3 `390px` high-fidelity mockups (Rush Mode, NLP Menu Parser + Bilingual Chef Card, ML Safe Alternatives + Predictive Location Guard) with Data-to-ML pipeline explanations, plus `vercel.json` SPA rewrites and updated `README.md`.
+
+---
+
 ## HCI Principles & Accessibility Mapping Table (Phase 3 Section 3 Deliverable)
 
 | Adaptive UX Feature | Implementation Logic | HCI / Accessibility Principle | Impact / Human-Centric Goal |

@@ -376,7 +376,7 @@ export function SignInScreen({
       </div>
 
       {/* Skip & Continue as Guest */}
-      <div className="mt-auto pt-5">
+      <div className="mt-auto pt-4">
         <button
           type="button"
           onClick={onSkipGuest}
@@ -385,6 +385,9 @@ export function SignInScreen({
           <Sparkles className="h-4 w-4" />
           <span>{t.skipAsGuest}</span>
         </button>
+        <p className="mt-1 px-2 text-center text-[14px] leading-snug text-[var(--ag-secondary-text)]">
+          {t.guestHintNote}
+        </p>
       </div>
 
       {/* S2a: Google Account Chooser Bottom Sheet (Saved accounts shown ONLY here) */}

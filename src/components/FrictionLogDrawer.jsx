@@ -9,10 +9,11 @@ import {
   MousePointerClick,
   Database,
   RefreshCw,
+  BarChart3,
 } from 'lucide-react';
 import { dataService } from '../services/dataService';
 
-export function FrictionLogDrawer({ sensing, activeScreen, t }) {
+export function FrictionLogDrawer({ sensing, activeScreen, onOpenDashboard, t }) {
   const [open, setOpen] = useState(false);
   const [syncState, setSyncState] = useState(() => dataService.getSyncState());
 
@@ -36,11 +37,11 @@ export function FrictionLogDrawer({ sensing, activeScreen, t }) {
 
   return (
     <div data-friction-ui="true">
-      {/* Compact Floating Trigger Pill */}
+      {/* Compact Floating Trigger Pill (WCAG 2.5.3 Label in Name compliant) */}
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Open Real-time Friction Log and Adaptive UX Debug Panel"
+        aria-label="Friction Log / Debug - Open Telemetry"
         className="ag-focus-ring fixed bottom-4 right-4 z-50 flex min-h-[48px] items-center gap-2 rounded-full border-2 border-[var(--ag-gold)] bg-[var(--ag-ink)] px-4 py-2 text-[14px] font-semibold text-white shadow-2xl transition hover:scale-[1.02]"
       >
         <Activity className="h-4 w-4 text-[var(--ag-gold)]" aria-hidden="true" />
@@ -205,6 +206,20 @@ export function FrictionLogDrawer({ sensing, activeScreen, t }) {
                   <span>Reset</span>
                 </button>
               </div>
+
+              {onOpenDashboard && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    onOpenDashboard();
+                  }}
+                  className="ag-focus-ring flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[var(--ag-teal)] px-4 text-[14px] font-semibold text-white shadow-sm hover:brightness-105"
+                >
+                  <BarChart3 className="h-4 w-4 text-[var(--ag-gold)]" />
+                  <span>{t.openDashboardBtn || 'Open Live UX Dashboard'}</span>
+                </button>
+              )}
 
               {/* Real-time Friction Log Stream */}
               <div>

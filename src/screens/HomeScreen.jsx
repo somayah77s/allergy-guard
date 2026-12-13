@@ -39,13 +39,14 @@ export function HomeScreen({
           aria-pressed={highContrast}
           aria-label={t.highContrastLabel}
           title={t.highContrastLabel}
-          className={`ag-focus-ring flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full border border-[var(--ag-secondary-text)] transition ${
+          className={`ag-focus-ring flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--ag-secondary-text)] px-3.5 text-[14px] font-semibold transition ${
             highContrast
               ? 'bg-[var(--ag-gold)] text-[var(--ag-ink)]'
               : 'bg-[var(--ag-white)] text-[var(--ag-ink)] hover:bg-black/5'
           }`}
         >
-          <Eye className="h-5 w-5" />
+          <Eye className="h-5 w-5 shrink-0" />
+          <span>{t.contrastShortLabel}</span>
         </button>
       </div>
 
@@ -82,7 +83,7 @@ export function HomeScreen({
             <h2 className="text-[22px] font-bold leading-snug text-white">
               {t.scanProductTitle}
             </h2>
-            <p className="mt-0.5 text-[16px] text-[var(--ag-border-light)]">
+            <p className="mt-0.5 text-[16px] text-white">
               {t.scanProductDesc}
             </p>
           </div>

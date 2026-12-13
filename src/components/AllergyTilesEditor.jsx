@@ -150,7 +150,7 @@ export function AllergyTilesEditor({
         <div
           role="radiogroup"
           aria-label={t.severityLabel}
-          className="grid grid-cols-3 gap-1.5 rounded-full border border-[var(--ag-secondary-text)] bg-[var(--ag-white)] p-1.5"
+          className="grid grid-cols-3 gap-1.5 rounded-full border-2 border-[var(--ag-secondary-text)] bg-[var(--ag-white)] p-1.5 shadow-sm"
         >
           {severities.map((seg) => {
             const active = severity === seg.id;
@@ -161,10 +161,10 @@ export function AllergyTilesEditor({
                 role="radio"
                 aria-checked={active}
                 onClick={() => onChangeSeverity(seg.id)}
-                className={`ag-focus-ring min-h-[52px] rounded-full px-2 text-[14px] font-medium transition ${
+                className={`ag-focus-ring min-h-[52px] rounded-full px-2 text-[14px] transition ${
                   active
-                    ? 'bg-[var(--ag-ink)] text-white shadow-sm ag-dark-surface'
-                    : 'text-[var(--ag-ink)] hover:bg-[var(--ag-mist)]'
+                    ? 'border-2 border-[var(--ag-gold)] bg-[var(--ag-ink)] font-bold text-white shadow-md ag-dark-surface'
+                    : 'font-medium text-[var(--ag-ink)] hover:bg-[var(--ag-mist)]'
                 }`}
               >
                 {seg.label}

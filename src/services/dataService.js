@@ -282,4 +282,116 @@ export const dataService = {
       notifyStatus({ status: 'error', lastError: err.message });
     }
   },
+
+  async fetchDashboardMetrics() {
+    const localHistory = storageService.getHistory();
+    const localLogs = storageService.getFrictionLogs();
+    const localProfile = storageService.getProfile();
+
+    const buildMetrics = (profiles, scans, logs, isLiveCloud) => {
+      const safeScans = scans.filter((s) => s.status === 'safe').length;
+      const notSafeScans = scans.filter((s) => s.status === 'not_safe').length;
+      const menuScans = scans.filter((s) => s.status === 'menu_check').length;
+
+      const inputErrors = logs.filter((l) => (l.event_type || l.type) === 'INPUT_ERROR').length;
+      const dwellAlerts = logs.filter((l) => (l.event_type || l.type) === 'DWELL_EXCEEDED').length;
+      const deadTaps = logs.filter((l) => (l.event_type || l.type) === 'DEAD_TAP').length;
+      const autoContrastTriggers = logs.filter((l) => {
+        const t = l.event_type || l.type;
+        return t === 'AUTO_CONTRAST' || t === 'CONTRAST_TOGGLE';
+      }).length;
+
+      // Calculate drop-off / highest-friction screens dynamically from friction_logs
+      const screenMap = {};
+      logs.forEach((l) => {
+        const scr = l.screen || 'unknown';
+        screenMap[scr] = (screenMap[scr] || 0) + 1;
+      });
+      const totalLogCount = logs.length || 1;
+      const dropOffScreens = Object.entries(screenMap)
+        .map(([screen, count]) => ({
+          screen,
+          count,
+          pct: Math.round((count / totalLogCount) * 100),
+        }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 6);
+
+      const recentLogs = logs.slice(0, 10).map((row) => ({
+        id: row.id,
+        timestamp: row.display_time || row.timestamp || '',
+        type: row.event_type || row.type,
+        screen: row.screen,
+        detail: row.detail,
+        hciPrinciple: row.hci_principle || row.hciPrinciple,
+        adaptation: row.adaptation,
+      }));
+
+      return {
+        isLiveCloud,
+        fetchedAt: new Date().toLocaleTimeString(),
+        totalUsers: profiles.length,
+        registeredUsers: profiles.filter((p) => !p.is_guest).length,
+        guestUsers: profiles.filter((p) => p.is_guest).length,
+        totalScans: scans.length,
+        safeScans,
+        notSafeScans,
+        menuScans,
+        totalFrictionEvents: logs.length,
+        inputErrors,
+        dwellAlerts,
+        deadTaps,
+        adaptiveTriggers: autoContrastTriggers + dwellAlerts,
+        dropOffScreens,
+        recentLogs,
+      };
+    };
+
+    if (!supabase) {
+      return buildMetrics(
+        localProfile ? [localProfile] : [],
+        localHistory,
+        localLogs,
+        false
+      );
+    }
+
+    try {
+      notifyStatus({ status: 'syncing', lastError: null });
+      const [profilesRes, scansRes, logsRes] = await Promise.all([
+        supabase.from('user_profiles').select('id, is_guest, severity'),
+        supabase.from('scan_history').select('id, status, kind'),
+        supabase
+          .from('friction_logs')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(500),
+      ]);
+
+      if (profilesRes.error) throw profilesRes.error;
+      if (scansRes.error) throw scansRes.error;
+      if (logsRes.error) throw logsRes.error;
+
+      notifyStatus({
+        status: 'synced',
+        lastSyncAt: new Date().toLocaleTimeString(),
+        lastError: null,
+      });
+
+      return buildMetrics(
+        profilesRes.data || [],
+        scansRes.data || [],
+        logsRes.data || [],
+        true
+      );
+    } catch (err) {
+      notifyStatus({ status: 'error', lastError: err.message });
+      return buildMetrics(
+        localProfile ? [localProfile] : [],
+        localHistory,
+        localLogs,
+        false
+      );
+    }
+  },
 };

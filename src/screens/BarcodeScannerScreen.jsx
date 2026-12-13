@@ -328,22 +328,14 @@ export function BarcodeScannerScreen({
             </div>
           )}
 
-          {/* Alignment Corner Guides */}
-          <span className="pointer-events-none absolute left-4 top-11 h-5 w-5 rounded-tl-xl border-l-4 border-t-4 border-white/90" />
-          <span className="pointer-events-none absolute right-4 top-11 h-5 w-5 rounded-tr-xl border-r-4 border-t-4 border-white/90" />
-          <span className="pointer-events-none absolute bottom-12 left-4 h-5 w-5 rounded-bl-xl border-b-4 border-l-4 border-white/90" />
-          <span className="pointer-events-none absolute bottom-12 right-4 h-5 w-5 rounded-br-xl border-b-4 border-r-4 border-white/90" />
-
-          {/* Tap-to-test Demo Overlay Bar at Bottom of Viewfinder */}
-          {!isChecking && (
-            <button
-              type="button"
-              onClick={handleDemoFrameScan}
-              aria-label={t.tapFrameToScan}
-              className="ag-focus-ring absolute bottom-2 left-3 right-3 flex min-h-[48px] items-center justify-center rounded-full bg-black/70 px-3 text-[14px] font-medium text-white backdrop-blur-sm hover:bg-black/85"
-            >
-              {t.tapFrameToScan} · {activeDemoProduct.barcode}
-            </button>
+          {/* Alignment Corner Guides (only shown during active camera view) */}
+          {!cameraError && (
+            <>
+              <span className="pointer-events-none absolute left-4 top-12 h-5 w-5 rounded-tl-xl border-l-4 border-t-4 border-white/90" />
+              <span className="pointer-events-none absolute right-4 top-12 h-5 w-5 rounded-tr-xl border-r-4 border-t-4 border-white/90" />
+              <span className="pointer-events-none absolute bottom-4 left-4 h-5 w-5 rounded-bl-xl border-b-4 border-l-4 border-white/90" />
+              <span className="pointer-events-none absolute bottom-4 right-4 h-5 w-5 rounded-br-xl border-b-4 border-r-4 border-white/90" />
+            </>
           )}
 
           {/* 0.8s Checking Product Overlay */}
@@ -360,8 +352,20 @@ export function BarcodeScannerScreen({
           )}
         </div>
 
+        {/* Separated Demo Scan Action below the viewfinder to prevent overlap with Retry Camera */}
+        {!isChecking && (
+          <button
+            type="button"
+            onClick={handleDemoFrameScan}
+            aria-label={t.tapFrameToScan}
+            className="ag-focus-ring mt-4 flex min-h-[48px] w-full items-center justify-center rounded-full border border-[var(--ag-gold)]/70 bg-white/10 px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-white/20"
+          >
+            {t.tapFrameToScan} · {activeDemoProduct.barcode}
+          </button>
+        )}
+
         {/* Helper caption >= 16px */}
-        <p className="mt-4 text-center text-[16px] font-medium text-[var(--ag-border-light)]">
+        <p className="mt-3 text-center text-[16px] font-medium text-[var(--ag-border-light)]">
           {t.autoScanActive}
         </p>
       </div>

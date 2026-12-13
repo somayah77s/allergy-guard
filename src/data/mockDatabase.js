@@ -1,5 +1,5 @@
 export const CORE_ALLERGENS = [
-  { id: 'Nuts', en: 'Nuts', ar: 'المكسرات' },
+  { id: 'Nuts', en: 'Peanuts & Tree Nuts', ar: 'الفول السوداني والمكسرات' },
   { id: 'Dairy', en: 'Dairy', ar: 'الألبان' },
   { id: 'Gluten', en: 'Gluten', ar: 'الجلوتين' },
   { id: 'Fish', en: 'Fish', ar: 'الأسماك' },
@@ -204,44 +204,6 @@ export const RESTAURANT_MENUS = [
 
 export const ADVISOR_SYMPTOMS = [
   {
-    id: 'itching',
-    title: 'Mild itching / rash',
-    titleAr: 'حكة خفيفة / طفح جلدي',
-    severity: 'Moderate',
-    severityAr: 'متوسطة',
-    dotColor: '#B45F06',
-    isEmergency: false,
-    steps: [
-      'Stop eating the suspected food immediately and rinse your mouth with water.',
-      'Take your prescribed oral antihistamine if recommended by your physician.',
-      'Monitor skin and breathing closely for 30 minutes. Seek medical help if symptoms spread.',
-    ],
-    stepsAr: [
-      'توقف فوراً عن تناول الطعام المشتبه به واشطف فمك بالماء.',
-      'تناول مضاد الهيستامين الموصوف لك من الطبيب عند الحاجة.',
-      'راقب الجلد والتنفس لمدة 30 دقيقة، واطلب الرعاية إذا انتشرت الأعراض.',
-    ],
-  },
-  {
-    id: 'stomach',
-    title: 'Stomach pain / nausea',
-    titleAr: 'ألم في المعدة / غثيان',
-    severity: 'Moderate',
-    severityAr: 'متوسطة',
-    dotColor: '#B45F06',
-    isEmergency: false,
-    steps: [
-      'Sit upright calmly and sip small amounts of plain water.',
-      'Do not induce vomiting; check the product packaging or menu to identify the trigger.',
-      'If dizziness, throat tightness, or persistent vomiting occurs, call 997 immediately.',
-    ],
-    stepsAr: [
-      'اجلس بوضعية مستقيمة وهادئة واشرب رشفات صغيرة من الماء.',
-      'لا تجبر نفسك على التقيؤ، وتأكد من مكونات الوجبة لتحديد المسبب.',
-      'إذا شعرت بدوار أو ضيق في الحلق أو قيء مستمر، اتصل بـ 997 فوراً.',
-    ],
-  },
-  {
     id: 'swelling',
     title: 'Swelling / trouble breathing',
     titleAr: 'تورم الوجه أو الحلق / صعوبة التنفس',
@@ -277,6 +239,44 @@ export const ADVISOR_SYMPTOMS = [
       'اجعل دواء الطوارئ الخاص بك (الإبينفرين أو البخاخ) في متناول يدك فوراً.',
       'أخبر شخصاً بجانبك بنوع حساسيتك ليكون مستعداً للمساعدة.',
       'راقب تورم الشفتين أو صفير الصدر أو الشرى واضغط زر الطوارئ (997) فور ظهورها.',
+    ],
+  },
+  {
+    id: 'itching',
+    title: 'Mild itching / rash',
+    titleAr: 'حكة خفيفة / طفح جلدي',
+    severity: 'Moderate',
+    severityAr: 'متوسطة',
+    dotColor: '#B45F06',
+    isEmergency: false,
+    steps: [
+      'Stop eating the suspected food immediately and rinse your mouth with water.',
+      'Take your prescribed oral antihistamine if recommended by your physician.',
+      'Monitor skin and breathing closely for 30 minutes. Seek medical help if symptoms spread.',
+    ],
+    stepsAr: [
+      'توقف فوراً عن تناول الطعام المشتبه به واشطف فمك بالماء.',
+      'تناول مضاد الهيستامين الموصوف لك من الطبيب عند الحاجة.',
+      'راقب الجلد والتنفس لمدة 30 دقيقة، واطلب الرعاية إذا انتشرت الأعراض.',
+    ],
+  },
+  {
+    id: 'stomach',
+    title: 'Stomach pain / nausea',
+    titleAr: 'ألم في المعدة / غثيان',
+    severity: 'Moderate',
+    severityAr: 'متوسطة',
+    dotColor: '#B45F06',
+    isEmergency: false,
+    steps: [
+      'Sit upright calmly and sip small amounts of plain water.',
+      'Do not induce vomiting; check the product packaging or menu to identify the trigger.',
+      'If dizziness, throat tightness, or persistent vomiting occurs, call 997 immediately.',
+    ],
+    stepsAr: [
+      'اجلس بوضعية مستقيمة وهادئة واشرب رشفات صغيرة من الماء.',
+      'لا تجبر نفسك على التقيؤ، وتأكد من مكونات الوجبة لتحديد المسبب.',
+      'إذا شعرت بدوار أو ضيق في الحلق أو قيء مستمر، اتصل بـ 997 فوراً.',
     ],
   },
 ];

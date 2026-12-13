@@ -19,19 +19,28 @@ export function AdvisorScreen({ isSimplifiedMode, lang, t }) {
               key={symp.id}
               type="button"
               onClick={() => setActiveSymptom(symp)}
-              className={`ag-focus-ring ag-card flex min-h-[72px] w-full items-center gap-3.5 rounded-[24px] border border-[var(--ag-secondary-text)] bg-[var(--ag-white)] p-4 text-start shadow-sm transition hover:border-[var(--ag-ink)] ${
-                highlightEmergency ? 'ag-adaptive-highlight' : ''
-              }`}
+              className={`ag-focus-ring ag-card flex min-h-[76px] w-full items-center gap-3.5 rounded-[24px] bg-[var(--ag-white)] p-4 text-start shadow-sm transition ${
+                symp.isEmergency
+                  ? 'border-2 border-[var(--ag-danger)] hover:bg-[#FFF5F5]'
+                  : 'border border-[var(--ag-secondary-text)] hover:border-[var(--ag-ink)]'
+              } ${highlightEmergency ? 'ag-adaptive-highlight' : ''}`}
             >
               <span
                 className="h-4 w-4 shrink-0 rounded-full"
                 style={{ backgroundColor: symp.dotColor }}
                 aria-hidden="true"
               />
-              <div className="flex-1">
-                <h2 className="text-[16px] font-semibold text-[var(--ag-ink)]">
-                  {lang === 'ar' ? symp.titleAr : symp.title}
-                </h2>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-[16px] font-semibold text-[var(--ag-ink)]">
+                    {lang === 'ar' ? symp.titleAr : symp.title}
+                  </h2>
+                  {symp.isEmergency && (
+                    <span className="rounded-full bg-[var(--ag-danger)] px-2.5 py-0.5 text-[14px] font-bold text-white">
+                      {t.emergencyBadge}
+                    </span>
+                  )}
+                </div>
                 <span className="text-[14px] font-medium text-[var(--ag-secondary-text)]">
                   {lang === 'ar' ? symp.severityAr : symp.severity}
                 </span>

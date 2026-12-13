@@ -16,11 +16,20 @@ import { MenuScannerScreen } from './screens/MenuScannerScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { AdvisorScreen } from './screens/AdvisorScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
+import { DashboardScreen } from './screens/DashboardScreen';
+import { FutureConceptsScreen } from './screens/FutureConceptsScreen';
 
 const NAV_SCREENS = new Set(['home', 'advisor', 'history', 'profile']);
 
+function normalizeRoute(pathname) {
+  const clean = (pathname || '/').replace(/\/+$/, '') || '/';
+  if (clean === '/dashboard' || clean === '/future-concepts') return clean;
+  return '/';
+}
+
 export default function App() {
   const savedSettings = storageService.getSettings();
+  const [routePath, setRoutePath] = useState(() => normalizeRoute(window.location.pathname));
   const [lang, setLang] = useState(savedSettings.lang || 'en');
   const [profile, setProfile] = useState(() => storageService.getProfile());
   const [history, setHistory] = useState(() => storageService.getHistory());
@@ -28,12 +37,27 @@ export default function App() {
   const [subScreenOverride, setSubScreenOverride] = useState(null);
   const [reopenedMenuId, setReopenedMenuId] = useState(null);
 
+  useEffect(() => {
+    const onPopState = () => setRoutePath(normalizeRoute(window.location.pathname));
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigateRoute = (nextPath) => {
+    const normalized = normalizeRoute(nextPath);
+    if (window.location.pathname !== normalized) {
+      window.history.pushState({}, '', normalized);
+    }
+    setRoutePath(normalized);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const t = TRANSLATIONS[lang];
 
   const sensingScreenKey = subScreenOverride || screen;
 
   const sensing = useAdaptiveSensing({
-    activeScreen: sensingScreenKey,
+    activeScreen: routePath === '/' ? sensingScreenKey : 'splash',
     profileId: profile?.id || 'anonymous',
     lang,
     dwellThresholdMs: 6000, // 6 seconds for clear, visible adaptive demonstration
@@ -189,6 +213,14 @@ export default function App() {
     screen === 'barcode' ||
     screen === 'menu';
 
+  if (routePath === '/dashboard') {
+    return <DashboardScreen onNavigateRoute={navigateRoute} />;
+  }
+
+  if (routePath === '/future-concepts') {
+    return <FutureConceptsScreen onNavigateRoute={navigateRoute} />;
+  }
+
   return (
     <div
       className={`min-h-screen w-full transition-colors duration-200 ${
@@ -342,7 +374,12 @@ export default function App() {
       </div>
 
       {/* Floating Real-time Friction Log / Debug Panel for Doctor Evaluation */}
-      <FrictionLogDrawer sensing={sensing} activeScreen={sensingScreenKey} t={t} />
+      <FrictionLogDrawer
+        sensing={sensing}
+        activeScreen={sensingScreenKey}
+        onOpenDashboard={() => navigateRoute('/dashboard')}
+        t={t}
+      />
     </div>
   );
 }

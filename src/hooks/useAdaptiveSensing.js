@@ -36,8 +36,8 @@ const SCREEN_GUIDANCE = {
     ar: 'اضغط على أي عنصر في السجل لإعادة عرض نتيجته، أو استخدم التصفية لعرض غير الآمن فقط.',
   },
   advisor: {
-    en: 'Having breathing trouble or swelling? Tap the red option #3 immediately for 997 Emergency.',
-    ar: 'في حال وجود تورم أو صعوبة تنفس، اضغط الخيار الأحمر رقم 3 فوراً للوصول لطوارئ 997.',
+    en: 'Tap "Swelling / trouble breathing" or Call 997 immediately for urgent allergic reactions.',
+    ar: 'اضغط "تورم الوجه أو الحلق / صعوبة التنفس" بالأعلى أو اتصل بالطوارئ (997) فوراً.',
   },
   profile: {
     en: 'Tap "Make Changes" to update your allergens or switch to High-Contrast display.',
